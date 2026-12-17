@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuishGate · QR Security Console</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════════ -->
+<header class="topbar" role="banner">
+  <div class="topbar-left">
+    <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+          <rect x="18" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+          <rect x="2" y="18" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+          <rect x="18" y="18" width="5" height="5" fill="currentColor"/>
+          <rect x="25" y="18" width="5" height="5" fill="currentColor"/>
+          <rect x="18" y="25" width="5" height="5" fill="currentColor"/>
+          <rect x="25" y="25" width="5" height="5" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="brand-name">QuishGate</span>
+      <span class="brand-chip">Security Console</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="api-pill" id="apiStatus">
+      <span class="api-dot" id="statusDot"></span>
+      <span id="statusText">connecting…</span>
+    </div>
+    <button class="theme-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+      <svg class="icon-sun" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg class="icon-moon" viewBox="0 0 20 20" fill="none"><path d="M17 11A7 7 0 019 3a7 7 0 100 14 7 7 0 008-6z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR NAV
+══════════════════════════════════════════ -->
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-inner">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" data-page="dashboard" href="#dashboard">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" data-page="analyzer" href="#analyzer">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      QR Analyzer
+    </a>
+    <a class="nav-item" data-page="payment" href="#payment">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M4 4h12v9a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" stroke="currentColor" stroke-width="1.5"/><path d="M4 8h12" stroke="currentColor" stroke-width="1.5"/></svg>
+      Payment Shield
+    </a>
+    <a class="nav-item" data-page="diff" href="#diff">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="16" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="16" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7h1M5.5 10h2M5.5 13h1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13.5 7h2M13.5 10h1M13.5 13h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      QR Diff
+    </a>
+    <a class="nav-item" data-page="sms" href="#sms">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 16h6M10 14v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Bank SMS
+    </a>
+    <div class="nav-section-label">Intelligence</div>
+    <a class="nav-item" data-page="threat" href="#threat">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Threat Monitor
+    </a>
+    <a class="nav-item" data-page="analytics" href="#analytics">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M3 15l4-5 4 3 4-6 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Analytics
+    </a>
+    <a class="nav-item" data-page="history" href="#history">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Scan History
+    </a>
+    <div class="nav-section-label">Learn</div>
+    <a class="nav-item" data-page="learn" href="#learn">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M10 2l9 4-9 4-9-4 9-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 10v5l5 2 5-2v-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Learning Center
+    </a>
+    <div class="nav-section-label">About</div>
+    <a class="nav-item" data-page="contact" href="#contact">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M3 4h14a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5"/><path d="M2 5l8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Contact
+    </a>
+  </div>
+</nav>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<div class="page-wrap" id="pageWrap">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ── PAGE: DASHBOARD ── -->
+  <section class="page active" id="page-dashboard">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">QR Security Platform</div>
+        <h1 class="hero-title">QuishGate – Your First Line of Defence Against QR-Based Cyber Threats</h1>
+        <p class="hero-sub">Scan, analyze, verify, and protect yourself from malicious QR codes, phishing links, payment manipulation, and QR-based scams.</p>
+        <div class="hero-actions">
+          <button class="btn primary hero-btn" id="heroAnalyzeBtn">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Analyze a QR Code
+          </button>
+          <button class="btn ghost hero-btn" id="heroLearnBtn">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M10 2l9 4-9 4-9-4 9-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 10v5l5 2 5-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Learn How It Works
+          </button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="shield-anim">
+          <div class="shield-ring ring1"></div>
+          <div class="shield-ring ring2"></div>
+          <div class="shield-ring ring3"></div>
+          <div class="shield-core">
+            <svg viewBox="0 0 60 70" fill="none"><path d="M30 5L55 17V35C55 50 44 62 30 67C16 62 5 50 5 35V17L30 5Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 35l7 7 13-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI strip -->
+    <section class="kpis" aria-label="Security summary">
+      <div class="kpi" id="kpiCardTotal">
+        <div class="kpi-icon neutral"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 7v4M10 13h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div>
+          <span class="kpi-label">Total Events <button class="info-btn" data-tip="total" aria-label="What is Total Events">?</button></span>
+          <span class="kpi-value count-anim" id="kpiTotal">0</span>
+        </div>
+      </div>
+      <div class="kpi danger" id="kpiCardBlocked">
+        <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3L2.5 16.5h15L10 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 9v3M10 14h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div>
+          <span class="kpi-label">Blocked / Flagged <button class="info-btn" data-tip="blocked" aria-label="What is Blocked">?</button></span>
+          <span class="kpi-value count-anim" id="kpiBlocked">0</span>
+        </div>
+      </div>
+      <div class="kpi danger" id="kpiCardTamper">
+        <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 10h6M10 7v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div>
+          <span class="kpi-label">Tamper Detected <button class="info-btn" data-tip="tamper" aria-label="What is Tamper Detected">?</button></span>
+          <span class="kpi-value count-anim" id="kpiTamper">0</span>
+        </div>
+      </div>
+      <div class="kpi warn" id="kpiCardScam">
+        <div class="kpi-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M4 4h12v9a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" stroke="currentColor" stroke-width="1.6"/><path d="M8 17h4M10 13v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div>
+          <span class="kpi-label">Scam SMS <button class="info-btn" data-tip="scam" aria-label="What is Scam SMS">?</button></span>
+          <span class="kpi-value count-anim" id="kpiScam">0</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <!-- Education cards -->
+    <div class="edu-grid">
+      <div class="edu-card animate-in">
+        <div class="edu-icon accent"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5M12 15h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>What is QuishGate?</h3>
+        <p>QuishGate is a QR security and threat detection application that analyzes QR code payloads to identify suspicious links, phishing attempts, unsafe payment information, and potential QR manipulation. It helps you understand the risks <em>before</em> opening a link or making a payment.</p>
+      </div>
+      <div class="edu-card animate-in" style="animation-delay:.08s">
+        <div class="edu-icon bad"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 4.5V12c0 4.5-3.6 8.7-9 10C6.6 20.7 3 16.5 3 12V7.5L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l3-3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <h3>What is Quishing?</h3>
+        <p><strong>Quishing = QR + Phishing.</strong> Attackers embed malicious URLs in QR codes to redirect people to fake websites, steal credentials, collect personal information, or trick users into making fraudulent payments. Because you can't see the URL before scanning, QR codes are especially dangerous.</p>
+        <div class="quish-flow" aria-label="Quishing attack flow">
+          <span class="flow-step bad-bg">Malicious QR</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step warn-bg">Scan</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step bad-bg">Fake Site</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step bad-bg">User Risk</span>
+        </div>
+      </div>
+      <div class="edu-card animate-in" style="animation-delay:.16s">
+        <div class="edu-icon warn"><svg viewBox="0 0 24 24" fill="none"><path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V9l-6-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 3v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <h3>What is QR Tampering?</h3>
+        <p>QR tampering happens when someone replaces or modifies a QR code without authorisation — e.g. placing a sticker with an attacker's payment QR over a shop's legitimate one. Detecting real tampering requires a trusted original reference or digital signature. A suspicious payload alone is not proof of tampering.</p>
+        <ul class="edu-list">
+          <li>Replacing the payment recipient (UPI ID)</li>
+          <li>Changing the payment amount</li>
+          <li>Swapping a legitimate URL for a phishing URL</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="how-section">
+      <h2 class="section-title">How QuishGate Works</h2>
+      <div class="steps-row">
+        <div class="step animate-in"><div class="step-num">1</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="17" width="2" height="2" fill="currentColor"/><rect x="16" y="17" width="2" height="2" fill="currentColor"/><rect x="13" y="20" width="2" height="2" fill="currentColor"/><rect x="16" y="20" width="2" height="2" fill="currentColor"/></svg></div><div class="step-label">SCAN</div><div class="step-desc">Scan with camera, paste text, or upload a QR image</div></div>
+        <div class="step-connector"></div>
+        <div class="step animate-in" style="animation-delay:.07s"><div class="step-num">2</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="step-label">EXTRACT</div><div class="step-desc">Extract the encoded URL, UPI details, or payload text</div></div>
+        <div class="step-connector"></div>
+        <div class="step animate-in" style="animation-delay:.14s"><div class="step-num">3</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="step-label">ANALYZE</div><div class="step-desc">Security engine scores URLs, payment info, and payload structure</div></div>
+        <div class="step-connector"></div>
+        <div class="step animate-in" style="animation-delay:.21s"><div class="step-num">4</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3l9 4.5V12c0 4.5-3.6 8.7-9 10C6.6 20.7 3 16.5 3 12V7.5L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="step-label">VERIFY</div><div class="step-desc">Cross-checks payment integrity when reference values are provided</div></div>
+        <div class="step-connector"></div>
+        <div class="step animate-in" style="animation-delay:.28s"><div class="step-num">5</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="step-label">PROTECT</div><div class="step-desc">Displays risk level, findings, and your recommended action</div></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── PAGE: QR ANALYZER ── -->
+  <section class="page" id="page-analyzer">
+    <div class="page-header"><h1>QR Analyzer <span class="page-badge">Core Tool</span></h1><p class="page-sub">Paste a QR payload, scan with camera, or upload a QR image to get an instant risk score with detailed findings.</p></div>
+    <div class="tool-grid">
+      <div class="tool-panel">
+        <div class="input-label-row"><label class="field-label" for="qrInput">QR Payload</label><span class="field-hint">paste text or scan with camera</span></div>
+        <textarea id="qrInput" rows="4" maxlength="2048" placeholder="https://… or upi://pay?… or WIFI:T:WPA;S:…" aria-label="QR payload"></textarea>
+        <div class="action-row">
+          <button class="btn primary" id="analyzeBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Analyze</button>
+          <button class="btn accent-outline" id="scanQrBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="13" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="2" height="2" fill="currentColor"/><rect x="16" y="13" width="2" height="2" fill="currentColor"/><rect x="13" y="16" width="2" height="2" fill="currentColor"/><rect x="16" y="16" width="2" height="2" fill="currentColor"/></svg>Scan Camera</button>
+        </div>
+        <div class="samples-row"><span class="samples-label">Try a sample:</span>
+          <button class="btn chip-btn" data-sample="safe">Safe link</button>
+          <button class="btn chip-btn" data-sample="phish">Phishing</button>
+          <button class="btn chip-btn" data-sample="ip">Raw IP</button>
+          <button class="btn chip-btn" data-sample="collect">UPI collect</button>
+          <button class="btn chip-btn" data-sample="js">JS payload</button>
+        </div>
+        <!-- Result -->
+        <div class="result-panel" id="qrResult">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 120" class="gauge" aria-hidden="true"><circle cx="60" cy="60" r="54" class="gauge-track"/><circle cx="60" cy="60" r="54" class="gauge-arc ok" id="gaugeArc"/></svg><div class="gauge-text"><div class="gauge-score" id="gaugeScore">–</div><div class="gauge-level" id="gaugeLevel">no scan yet</div></div></div>
+          <div class="result-meta">
+            <div class="result-status-row"><span class="badge idle" id="actionBadge">IDLE</span><span class="type-label" id="typeLabel"></span></div>
+            <ul class="findings" id="findings" aria-label="Risk findings"><li class="finding-empty">Run an analysis to see findings here.</li></ul>
+            <div id="recommendBox" class="recommend-box" hidden></div>
+          </div>
+        </div>
+        <!-- Action panel -->
+        <div class="action-panel" id="actionPanel" hidden>
+          <div class="action-panel-header"><span class="action-panel-label">What do you want to do?</span></div>
+          <div class="action-risk-bar" id="actionRiskBar"></div>
+          <div class="action-btns" id="actionBtns"></div>
+        </div>
+      </div>
+      <!-- History sidebar -->
+      <aside class="history-col">
+        <div class="history-header"><h3>Recent Activity <button class="info-btn" data-tip="history" aria-label="About recent activity">?</button></h3><button class="btn btn-sm danger-text" id="clearBtn">Clear all</button></div>
+        <ul class="history-list" id="historyList" aria-label="Recent scan history"><li class="history-empty">No scans yet.</li></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ── PAGE: PAYMENT SHIELD ── -->
+  <section class="page" id="page-payment">
+    <div class="page-header"><h1>Payment Shield <span class="page-badge warn-badge">UPI Tamper</span></h1><p class="page-sub">Detect sticker scams — compare a scanned QR against a trusted poster or receipt before making a payment.</p></div>
+    <div class="tool-grid">
+      <div class="tool-panel">
+        <div class="input-label-row">
+          <label class="field-label" for="upiPayload">UPI QR Payload</label>
+          <button class="btn accent-outline btn-sm" id="scanUpiBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="13" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="2" height="2" fill="currentColor"/><rect x="16" y="13" width="2" height="2" fill="currentColor"/><rect x="13" y="16" width="2" height="2" fill="currentColor"/><rect x="16" y="16" width="2" height="2" fill="currentColor"/></svg>Scan QR</button>
+        </div>
+        <textarea id="upiPayload" rows="3" maxlength="2048" placeholder="upi://pay?pa=shop@okaxis&pn=Ravi Stores&am=500" aria-label="UPI QR payload"></textarea>
+        <div class="fields-grid-3">
+          <div class="field-group"><label class="field-label" for="expAmount">Expected Amount (₹)</label><input id="expAmount" maxlength="100" inputmode="decimal" placeholder="500"></div>
+          <div class="field-group"><label class="field-label" for="expVpa">Expected UPI ID</label><input id="expVpa" maxlength="100" placeholder="shop@bank"></div>
+          <div class="field-group"><label class="field-label" for="expName">Expected Payee Name</label><input id="expName" maxlength="100" placeholder="Ravi Stores"></div>
+        </div>
+        <div class="action-row">
+          <button class="btn primary" id="upiBtn">Run Tamper Check</button>
+          <button class="btn ghost" id="upiSampleTamper">Load tampered example</button>
+        </div>
+      </div>
+      <div class="result-col">
+        <div class="verdict-banner info" id="upiBanner">
+          <div class="banner-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4M10 7h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div><strong id="upiVerdictTitle">Awaiting check</strong><p id="upiVerdictMsg">Enter the poster or receipt values, then run a check.</p></div>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Field</th><th>Expected</th><th>In QR</th><th>Status</th></tr></thead><tbody id="upiChecks"><tr><td colspan="4" class="empty-cell">No comparison run yet.</td></tr></tbody></table></div>
+        <div id="upiPayBtn" hidden style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PAGE: QR DIFF ── -->
+  <section class="page" id="page-diff">
+    <div class="page-header">
+      <h1>QR Diff Detector <span class="page-badge">Compare</span></h1>
+      <p class="page-sub">Upload or scan two QR codes to compare their payloads and highlight differences. A content difference does not automatically prove malicious tampering — it shows that the payloads differ.</p>
+    </div>
+    <div class="diff-grid">
+
+      <!-- ── Original QR ── -->
+      <div class="diff-col">
+        <div class="diff-col-header">
+          <span class="diff-header">Original QR</span>
+          <span class="diff-status" id="diffStatus1"></span>
+        </div>
+        <div class="diff-drop" id="diffDrop1" tabindex="0" role="button" aria-label="Upload original QR image">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="6" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="28" y="6" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="6" y="28" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="28" y="28" width="6" height="6" fill="currentColor"/><rect x="36" y="28" width="6" height="6" fill="currentColor"/><rect x="28" y="36" width="6" height="6" fill="currentColor"/><rect x="36" y="36" width="6" height="6" fill="currentColor"/></svg>
+          <span>Click or drag a QR image</span>
+          <input type="file" class="diff-file" id="diffFile1" accept="image/*" hidden>
+        </div>
+        <div class="diff-actions-row">
+          <button class="btn accent-outline btn-sm" id="diffScanBtn1">
+            <svg class="btn-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="13" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="2" height="2" fill="currentColor"/><rect x="16" y="13" width="2" height="2" fill="currentColor"/><rect x="13" y="16" width="2" height="2" fill="currentColor"/><rect x="16" y="16" width="2" height="2" fill="currentColor"/></svg>
+            Scan with Camera
+          </button>
+          <button class="btn ghost btn-sm" id="diffClearBtn1">Clear</button>
+        </div>
+        <div class="diff-payload-box" id="diffPayload1" aria-label="Decoded payload 1"></div>
+      </div>
+
+      <!-- ── Suspected Modified QR ── -->
+      <div class="diff-col">
+        <div class="diff-col-header">
+          <span class="diff-header">Suspected Modified QR</span>
+          <span class="diff-status" id="diffStatus2"></span>
+        </div>
+        <div class="diff-drop" id="diffDrop2" tabindex="0" role="button" aria-label="Upload suspected modified QR image">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="6" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="28" y="6" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="6" y="28" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="28" y="28" width="6" height="6" fill="currentColor"/><rect x="36" y="28" width="6" height="6" fill="currentColor"/><rect x="28" y="36" width="6" height="6" fill="currentColor"/><rect x="36" y="36" width="6" height="6" fill="currentColor"/></svg>
+          <span>Click or drag a QR image</span>
+          <input type="file" class="diff-file" id="diffFile2" accept="image/*" hidden>
+        </div>
+        <div class="diff-actions-row">
+          <button class="btn accent-outline btn-sm" id="diffScanBtn2">
+            <svg class="btn-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="13" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="2" height="2" fill="currentColor"/><rect x="16" y="13" width="2" height="2" fill="currentColor"/><rect x="13" y="16" width="2" height="2" fill="currentColor"/><rect x="16" y="16" width="2" height="2" fill="currentColor"/></svg>
+            Scan with Camera
+          </button>
+          <button class="btn ghost btn-sm" id="diffClearBtn2">Clear</button>
+        </div>
+        <div class="diff-payload-box" id="diffPayload2" aria-label="Decoded payload 2"></div>
+      </div>
+
+    </div>
+
+    <!-- Compare action row -->
+    <div class="diff-compare-row" id="diffCompareRow">
+      <button class="btn primary" id="diffCompareBtn" disabled>
+        <svg class="btn-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10M9 6l-4 4 4 4M15 6l-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Compare QR Codes
+      </button>
+      <button class="btn ghost btn-sm" id="diffResetBtn">
+        <svg class="btn-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10a6 6 0 0012 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 10l2-2M4 10l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Reset both
+      </button>
+      <span class="diff-compare-hint" id="diffCompareHint">Load or scan both QR codes to compare.</span>
+    </div>
+
+    <div id="diffReport" class="diff-report" hidden></div>
+  </section>
+
+  <!-- ── PAGE: BANK SMS ── -->
+  <section class="page" id="page-sms">
+    <div class="page-header"><h1>Bank SMS Checker <span class="page-badge ok-badge">SMS</span></h1><p class="page-sub">Verify a bank debit SMS after paying. Detects scam wording and amount mismatches. Account digits are masked before storage.</p></div>
+    <div class="tool-grid">
+      <div class="tool-panel">
+        <div class="input-label-row"><label class="field-label" for="smsInput">Paste the SMS</label><span class="field-hint">account digits are masked before storage</span></div>
+        <textarea id="smsInput" rows="5" maxlength="1000" placeholder="Rs.500.00 debited from A/c XX1234 to VPA shop@okaxis on 17-Dec-26" aria-label="Bank SMS text"></textarea>
+        <div class="field-group" style="max-width:220px"><label class="field-label" for="smsExpected">Expected Amount (₹)</label><input id="smsExpected" maxlength="100" inputmode="decimal" placeholder="500"></div>
+        <div class="action-row"><button class="btn primary" id="smsBtn">Verify SMS</button><button class="btn ghost" id="smsSampleScam">Load scam example</button></div>
+      </div>
+      <div class="result-col">
+        <div class="verdict-banner info" id="smsBanner">
+          <div class="banner-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4M10 7h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div><strong id="smsVerdictTitle">Awaiting SMS</strong><p id="smsVerdictMsg">Paste a bank debit SMS above and press Verify.</p></div>
+        </div>
+        <dl class="kv-grid" id="smsDetails"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PAGE: THREAT MONITOR ── -->
+  <section class="page" id="page-threat">
+    <div class="page-header">
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;vertical-align:middle"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v6l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Live Cyber Threat Monitor
+        <span class="page-badge warn-badge">LIVE</span>
+      </h1>
+      <p class="page-sub">
+        Real-time global threat intelligence from public cybersecurity feeds — clearly separated from QuishGate's own local detection statistics.
+        All external data is fetched server-side; your browser only talks to this application.
+      </p>
+    </div>
+
+    <!-- Live indicator bar -->
+    <div class="threat-live-bar" id="threatLiveBar">
+      <div class="threat-live-dot" id="threatLiveDot" aria-label="Live status indicator"></div>
+      <span class="threat-live-label" id="threatLiveLabel">Connecting…</span>
+      <span class="threat-updated" id="threatUpdated"></span>
+      <div style="flex:1"></div>
+      <button class="btn ghost btn-sm" id="threatRefreshBtn">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 0012 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 10l-2-2M16 10l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Refresh now
+      </button>
+    </div>
+
+    <!-- ── Global Threat Counter Strip ── -->
+    <div class="threat-section-label">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2l1.8 3.6L14 6.2l-3 2.9.7 4.1L8 11l-3.7 2.2.7-4.1-3-2.9 4.2-.6L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Global Threat Intelligence
+      <span class="threat-source-note">Data from public cybersecurity feeds — not QuishGate's own scans</span>
+    </div>
+
+    <div class="threat-kpi-strip" id="threatKpis">
+      <div class="threat-kpi" id="tkpiReported">
+        <div class="threat-kpi-icon bad">
+          <!-- Globe / world icon — represents global reported URLs -->
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 2.5C10 2.5 7 6 7 10s3 7.5 3 7.5M10 2.5C10 2.5 13 6 13 10s-3 7.5-3 7.5M2.5 10h15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="threat-kpi-label">Reported Phishing URLs</div>
+          <div class="threat-kpi-value count-anim" id="tkpiReportedVal">—</div>
+          <div class="threat-kpi-src" id="tkpiReportedSrc"></div>
+        </div>
+      </div>
+      <div class="threat-kpi" id="tkpiPhish">
+        <div class="threat-kpi-icon bad">
+          <!-- Hook / fish-hook icon — represents phishing -->
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3L2.5 16.5h15L10 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M10 8v4M10 14h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="threat-kpi-label">High-Risk (Score ≥ 7)</div>
+          <div class="threat-kpi-value count-anim" id="tkpiPhishVal">—</div>
+          <div class="threat-kpi-src" id="tkpiPhishSrc"></div>
+        </div>
+      </div>
+      <div class="threat-kpi" id="tkpiMalware">
+        <div class="threat-kpi-icon warn">
+          <!-- Warning triangle — represents medium-risk -->
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3.5L2 16.5h16L10 3.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M10 9v3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="10" cy="14.5" r=".6" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="threat-kpi-label">Medium-Risk (Score 4–6)</div>
+          <div class="threat-kpi-value count-anim" id="tkpiMalwareVal">—</div>
+          <div class="threat-kpi-src" id="tkpiMalwareSrc"></div>
+        </div>
+      </div>
+      <div class="threat-kpi" id="tkpiOpenPhish">
+        <div class="threat-kpi-icon bad">
+          <!-- Link / chain icon — represents phishing URLs -->
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M8 12l-1.5 1.5a3 3 0 004.24 4.24L13.5 15a3 3 0 000-4.24l-1-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12 8l1.5-1.5A3 3 0 009.26 2.26L6.5 5a3 3 0 000 4.24l1 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="threat-kpi-label">Active Phishing (OpenPhish)</div>
+          <div class="threat-kpi-value count-anim" id="tkpiOpenPhishVal">—</div>
+          <div class="threat-kpi-src" id="tkpiOpenPhishSrc"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Threat sparkline chart + source credits -->
+    <div class="threat-mid-row">
+      <div class="threat-chart-card">
+        <div class="threat-chart-title">
+          Risk Score Breakdown (PhishStats)
+            <span class="threat-chart-note">From the most recent PhishStats batch fetch</span>
+        </div>
+        <canvas id="threatBarCanvas" style="width:100%;display:block"></canvas>
+      </div>
+      <div class="threat-sources-card">
+        <div class="threat-chart-title">Data Sources</div>
+        <div class="threat-sources-list" id="threatSourcesList">
+          <!-- filled by JS -->
+        </div>
+        <div class="threat-disclaimer">
+          <strong>Disclaimer:</strong> These statistics are sourced from public cybersecurity feeds that report URLs detected as malicious by their respective platforms. Numbers reflect the most recent batch provided by each API, not a real-time count of all attacks occurring globally at this moment. QuishGate does not generate or verify these statistics independently.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QuishGate Local Stats ── -->
+    <div class="threat-section-label" style="margin-top:24px">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2l6 3v4c0 3-2.4 5.8-6 6.7C2.4 14.8 2 12 2 9V5L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      QuishGate Detection Statistics
+      <span class="threat-source-note">From your local scan database — your own activity</span>
+    </div>
+
+    <div class="threat-local-strip" id="threatLocalStrip">
+      <div class="threat-local-kpi">
+        <div class="threat-local-num count-anim" id="tlTotal">0</div>
+        <div class="threat-local-label">Total Scans</div>
+      </div>
+      <div class="threat-local-kpi">
+        <div class="threat-local-num count-anim bad" id="tlMalicious">0</div>
+        <div class="threat-local-label">Malicious Detected</div>
+      </div>
+      <div class="threat-local-kpi">
+        <div class="threat-local-num count-anim warn" id="tlTamper">0</div>
+        <div class="threat-local-label">UPI Tamper Alerts</div>
+      </div>
+      <div class="threat-local-kpi">
+        <div class="threat-local-num count-anim warn" id="tlScam">0</div>
+        <div class="threat-local-label">Scam SMS Detected</div>
+      </div>
+    </div>
+
+    <!-- ── Live Threat Ticker ── -->
+    <div class="threat-ticker-wrap">
+      <div class="threat-ticker-header">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M8 2l1.8 3.6L14 6.2l-3 2.9.7 4.1L8 11l-3.7 2.2.7-4.1-3-2.9 4.2-.6L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        Live Threat Activity — Recent PhishStats Reports
+        <span class="threat-ticker-note">Truncated URLs · Source: PhishStats · Updated every 5 minutes</span>
+      </div>
+      <div class="threat-ticker-box" id="threatTicker" aria-live="polite" aria-label="Recent threat activity ticker">
+        <div class="threat-ticker-loading" id="threatTickerLoading">Loading threat feed…</div>
+      </div>
+    </div>
+
+    <!-- OTX panel (shown only when key is configured) -->
+    <div class="threat-otx-card" id="threatOtxCard" hidden>
+      <div class="threat-chart-title">
+        AlienVault OTX — Recent Intelligence Pulses
+        <span class="threat-chart-note">Requires QUISHGATE_OTX_KEY environment variable</span>
+      </div>
+      <div class="threat-otx-body" id="threatOtxBody"></div>
+    </div>
+
+  </section>
+
+  <!-- ── PAGE: ANALYTICS ── -->
+  <section class="page" id="page-analytics">
+    <div class="page-header"><h1>Security Analytics</h1><p class="page-sub">All charts show real data from your local event log — no fabricated statistics.</p></div>
+    <div class="analytics-grid">
+      <div class="chart-card"><div class="chart-title">Risk Distribution</div><canvas id="chartRisk" height="220"></canvas></div>
+      <div class="chart-card"><div class="chart-title">Daily Scan Activity (last 7 days)</div><canvas id="chartDaily" height="220"></canvas></div>
+      <div class="chart-card"><div class="chart-title">Event Types</div><canvas id="chartKind" height="220"></canvas></div>
+    </div>
+    <div class="analytics-refresh"><button class="btn ghost btn-sm" id="analyticsRefreshBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 0012 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 10l-2-2M16 10l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Refresh charts</button></div>
+  </section>
+
+  <!-- ── PAGE: HISTORY ── -->
+  <section class="page" id="page-history">
+    <div class="page-header"><h1>Scan History</h1><p class="page-sub">Search, filter and review every scan and check stored locally on this machine.</p></div>
+    <div class="log-controls">
+      <input id="logQuery" maxlength="100" placeholder="Search payloads, verdicts, SMS text…" aria-label="Search logs">
+      <select id="logKind" aria-label="Filter by kind"><option value="">All types</option><option value="qr">QR scans</option><option value="upi">UPI checks</option><option value="sms">SMS checks</option></select>
+      <button class="btn primary btn-sm" id="logSearchBtn">Search</button>
+      <button class="btn ghost btn-sm" id="clearHistoryBtn">Clear all</button>
+    </div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>Type</th><th>Verdict</th><th>Score</th><th>Summary</th><th>Report</th></tr></thead><tbody id="logRows"><tr><td colspan="6" class="empty-cell">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <!-- ── PAGE: LEARNING CENTER ── -->
+  <section class="page" id="page-learn">
+    <div class="page-header"><h1>Learning Center <span class="page-badge">Education</span></h1><p class="page-sub">Explore controlled examples to understand how QuishGate classifies different QR payloads. All payloads here are simulated — none are executed.</p></div>
+    <div class="learn-grid" id="learnGrid"><!-- filled by JS --></div>
+  </section>
+
+  <!-- ── PAGE: CONTACT ── -->
+  <section class="page" id="page-contact">
+    <div class="page-header">
+      <h1>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;vertical-align:middle"><path d="M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8"/><path d="M3 5l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Contact
+      </h1>
+      <p class="page-sub">Have a question, suggestion, or collaboration idea? Reach out directly or use the form below.</p>
+    </div>
+
+    <!-- ── Developer intro + social links ── -->
+    <div class="contact-top-row">
+
+      <!-- Profile card -->
+      <div class="contact-profile-card animate-in">
+        <div class="contact-avatar" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="18" r="10" stroke="currentColor" stroke-width="2.2"/><path d="M6 42c0-9.941 8.059-18 18-18s18 8.059 18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="contact-dev-name">Rishikesh Kumar</div>
+          <div class="contact-dev-role">QuishGate Developer</div>
+          <div class="contact-dev-tag">Cybersecurity &amp; Software Development Enthusiast</div>
+        </div>
+      </div>
+
+      <!-- Connect blurb -->
+      <div class="contact-intro animate-in">
+        <h2 class="contact-intro-heading">Let's Connect</h2>
+        <p class="contact-intro-text">
+          Hello! I'm Rishikesh Kumar, the developer behind QuishGate. I'm passionate about cybersecurity,
+          software development, and building solutions that make digital interactions safer.
+        </p>
+        <p class="contact-intro-text" style="margin-top:10px">
+          Have questions, suggestions, collaboration ideas, or feedback about QuishGate?
+          Feel free to connect with me.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Social / contact link cards ── -->
+    <div class="contact-links-row">
+
+      <a class="contact-link-card animate-in" href="mailto:bhartirishikesh16@gmail.com" aria-label="Send email to Rishikesh Kumar">
+        <div class="contact-link-icon email">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8"/><path d="M3 5l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="contact-link-body">
+          <div class="contact-link-title">Email</div>
+          <div class="contact-link-value">bhartirishikesh16@gmail.com</div>
+        </div>
+        <svg class="contact-ext-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13L13 3M13 3H7M13 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a class="contact-link-card animate-in" href="https://www.linkedin.com/in/rishikesh-kumar-1bb422381?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" aria-label="Rishikesh Kumar on LinkedIn">
+        <div class="contact-link-icon linkedin">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M7 10v7M7 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 17v-4a2 2 0 014 0v4M11 10v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="contact-link-body">
+          <div class="contact-link-title">LinkedIn</div>
+          <div class="contact-link-value">LinkedIn Profile</div>
+        </div>
+        <svg class="contact-ext-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13L13 3M13 3H7M13 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <a class="contact-link-card animate-in" href="https://github.com/imzephyr1" target="_blank" rel="noopener noreferrer" aria-label="Rishikesh Kumar on GitHub">
+        <div class="contact-link-icon github">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="contact-link-body">
+          <div class="contact-link-title">GitHub</div>
+          <div class="contact-link-value">imzephyr1</div>
+        </div>
+        <svg class="contact-ext-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13L13 3M13 3H7M13 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+    </div>
+
+    <!-- ── Contact form ── -->
+    <div class="contact-form-wrap animate-in">
+      <div class="contact-form-header">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 4h12v9a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" stroke="currentColor" stroke-width="1.5"/><path d="M4 8h12" stroke="currentColor" stroke-width="1.5"/></svg>
+        Send a Message
+        <span class="contact-form-note">All fields required. Rate limited to 3 messages per hour.</span>
+      </div>
+
+      <!-- Alert strip (shown on error) -->
+      <div class="contact-alert" id="contactAlert" hidden role="alert"></div>
+
+      <!-- Success panel (shown after send) -->
+      <div class="contact-success" id="contactSuccess" hidden>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2"/><path d="M9 16l5 5 9-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <div class="contact-success-title" id="contactSuccessTitle">Message sent!</div>
+          <div class="contact-success-msg"  id="contactSuccessMsg">Your message has been delivered. I'll reply to your email soon.</div>
+        </div>
+      </div>
+
+      <form id="contactForm" novalidate autocomplete="on">
+        <!-- Honeypot — hidden from humans, bots fill it -->
+        <input type="text" name="website" id="contactHoneypot" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
+        <div class="contact-fields-row">
+          <div class="field-group">
+            <label class="field-label" for="contactName">Full Name</label>
+            <input type="text" id="contactName" name="name" maxlength="80" placeholder="Rishikesh Kumar" autocomplete="name" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="contactEmail">Email Address</label>
+            <input type="email" id="contactEmail" name="email" maxlength="120" placeholder="your@email.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contactSubject">Subject</label>
+          <input type="text" id="contactSubject" name="subject" maxlength="160" placeholder="Collaboration idea / Bug report / Feedback" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contactMessage">
+            Message
+            <span class="contact-char-count" id="contactCharCount">0 / 2000</span>
+          </label>
+          <textarea id="contactMessage" name="message" rows="6" maxlength="2000"
+            placeholder="Hello Rishikesh! I noticed something interesting about QuishGate…" required></textarea>
+        </div>
+
+        <div class="contact-form-footer">
+          <button type="submit" class="btn primary" id="contactSubmitBtn">
+            <svg class="btn-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="contactBtnLabel">Send Message</span>
+          </button>
+          <span class="contact-privacy-note">Your email is only used to reply to you. It is never shared.</span>
+        </div>
+      </form>
+    </div>
+
+  </section>
+
+</div><!-- /page-wrap -->
+
+<!-- ══════════════════════════════════════════
+     CAMERA SCANNER MODAL
+══════════════════════════════════════════ -->
+<div id="scanModal" class="scan-modal" role="dialog" aria-modal="true" aria-label="QR camera scanner" hidden>
+  <div class="scan-modal-box">
+    <div class="scan-modal-header">
+      <div class="scan-modal-title-group"><svg class="scan-modal-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="13" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="13" width="2" height="2" fill="currentColor"/><rect x="16" y="13" width="2" height="2" fill="currentColor"/><rect x="13" y="16" width="2" height="2" fill="currentColor"/><rect x="16" y="16" width="2" height="2" fill="currentColor"/></svg><span class="scan-modal-title">Scan QR Code</span></div>
+      <button class="scan-close-btn" id="scanCloseBtn" aria-label="Close scanner"><svg viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="scan-viewport"><video id="scanVideo" autoplay playsinline muted></video><canvas id="scanCanvas" hidden></canvas>
+      <div class="scan-reticle" aria-hidden="true"><div class="scan-overlay top-left"></div><div class="scan-overlay top-right"></div><div class="scan-overlay bottom-left"></div><div class="scan-overlay bottom-right"></div><div class="scan-line" id="scanLine"></div></div>
+    </div>
+    <div class="scan-info-bar"><div id="scanStatus" class="scan-status">Requesting camera permission…</div></div>
+    <div class="scan-modal-footer">
+      <button class="btn ghost btn-sm" id="scanFlipBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 0012 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 10l-2-2M16 10l-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Flip camera</button>
+      <button class="btn ghost btn-sm" id="scanUploadBtn"><svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M10 13V5M7 8l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Upload image</button>
+      <input type="file" id="scanFileInput" accept="image/*" hidden>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP POPUP -->
+<div id="tooltipBox" class="tooltip-box" role="tooltip" hidden></div>
+
+<!-- ONBOARDING OVERLAY -->
+<div id="onboarding" class="onboarding" hidden>
+  <div class="onboarding-box">
+    <div class="onboarding-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M24 6l18 9v12c0 9-7.2 17.4-18 20C6.8 44.4 6 36 6 27V15L24 6z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 25l5 5 9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2>Welcome to QuishGate</h2>
+    <p>QuishGate helps you detect malicious QR codes, phishing links, and payment tampering — before you get scammed.</p>
+    <ul class="onboard-steps">
+      <li><strong>QR Analyzer</strong> — Paste or scan any QR to get a risk score</li>
+      <li><strong>Payment Shield</strong> — Compare a QR against a trusted receipt to detect sticker scams</li>
+      <li><strong>Bank SMS</strong> — Verify your debit SMS after paying</li>
+      <li><strong>QR Diff</strong> — Upload two QR images to spot what changed</li>
+    </ul>
+    <button class="btn primary" id="onboardDone">Get started</button>
+  </div>
+</div>
+
+<footer class="footer"><span class="footer-note">Analysis runs locally · QuishGate never opens links, makes payments, or handles OTPs</span></footer>
+
+</body>
+</html>

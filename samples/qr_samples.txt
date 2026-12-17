@@ -1,0 +1,9 @@
+# Synthetic demo payloads (safe, fictional). Do not open these links.
+https://www.onlinesbi.sbi/
+http://sbi-secure-login.xyz/verify
+http://192.168.1.10/login
+https://bit.ly/3xFakeDemo
+upi://pay?pa=ravistores@okaxis&pn=Ravi%20Stores&am=500&cu=INR
+upi://pay?pa=ravistores@okaxis&pn=Ravi%20Stores&am=1000&cu=INR
+upi://pay?pa=attacker@ybl&pn=Ravi%20Stores&am=500&mode=01
+WIFI:T:WPA;S:CafeGuest;P:cafe1234;;
